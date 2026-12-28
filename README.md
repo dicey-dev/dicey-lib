@@ -59,6 +59,8 @@ npm run test:e2e
 
 The first command runs ESLint, type checking and unit tests. The last command starts the built app on port 3180 for desktop and mobile Chromium tests. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chrome binary. Format edits with `npx prettier --write <files>`.
 
+Checks run locally. The [GitHub Actions template](.github/ci.yml.example) is inactive. To enable CI later, move it to `.github/workflows/ci.yml` and push with a credential that can manage workflows.
+
 ## Before a public release
 
 This repository is private. There is no public deployment or redistribution license yet. Decide licenses for code and teaching material, review source and asset permissions, and remove personal details before opening the repository. The empty-shelf fox is an AI-generated illustration. Newsreader and DM Sans are bundled via Fontsource.

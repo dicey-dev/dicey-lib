@@ -6,11 +6,11 @@ The catalog starts empty. Lesson creation happens in Git through the [create-les
 
 ## Run locally
 
-Use Node.js 22.13 or newer with npm. The project pins the Node 22 line for CI.
+Use Node.js 22.13 or newer with pnpm 12.24.0. The project pins the Node 22 line for CI.
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 Open [localhost:3000](http://localhost:3000). A fresh clone works in guest mode without credentials. Use `/` to search the catalog by subject, module or lesson.
@@ -51,13 +51,13 @@ The design draws on the [IES practice guide](https://ies.ed.gov/ncee/wwc/Practic
 Built with Next.js App Router, TypeScript, Tailwind CSS, Clerk, and Node’s built-in SQLite driver. Node 22 prints an experimental warning for SQLite.
 
 ```sh
-npm run check
-npm run build
-npx playwright install chromium
-npm run test:e2e
+pnpm check
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-The first command runs ESLint, type checking and unit tests. The last command starts the built app on port 3180 for desktop and mobile Chromium tests. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chrome binary. Format edits with `npx prettier --write <files>`.
+The first command runs ESLint, type checking and unit tests. The last command starts the built app on port 3180 for desktop and mobile Chromium tests. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chrome binary. Format edits with `pnpm exec prettier --write <files>`.
 
 Checks run locally. The [GitHub Actions template](.github/ci.yml.example) is inactive. To enable CI later, move it to `.github/workflows/ci.yml` and push with a credential that can manage workflows.
 
@@ -65,4 +65,4 @@ Checks run locally. The [GitHub Actions template](.github/ci.yml.example) is ina
 
 This repository is private. There is no public deployment or redistribution license yet. Decide licenses for code and teaching material, review source and asset permissions, and remove personal details before opening the repository. The empty-shelf fox is an AI-generated illustration. Newsreader and DM Sans are bundled via Fontsource.
 
-For hosting, run `npm run build` and `npm start` on a single Node server with a persistent, writable volume for `DICEY_DATABASE` (default `.data/progress.sqlite`). Back up this volume. Use a shared database before scaling to multiple servers or ephemeral functions. Configure a Clerk production instance, its OAuth credentials, domain and redirect settings. Plan account data export and deletion before accepting public accounts.
+For hosting, run `pnpm build` and `pnpm start` on a single Node server with a persistent, writable volume for `DICEY_DATABASE` (default `.data/progress.sqlite`). Back up this volume. Use a shared database before scaling to multiple servers or ephemeral functions. Configure a Clerk production instance, its OAuth credentials, domain and redirect settings. Plan account data export and deletion before accepting public accounts.

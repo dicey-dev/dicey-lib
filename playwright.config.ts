@@ -14,7 +14,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "npm run start -- -H localhost -p 3180",
+    command: "pnpm start -H localhost -p 3180",
     url: "http://localhost:3180",
     reuseExistingServer: false,
   },

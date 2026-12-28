@@ -54,7 +54,7 @@ Write like a thoughtful teacher sitting beside the learner. Keep sentences direc
 
 Verify both the code and the learning experience before handing a lesson back to the learner.
 
-- **Run project checks.** Execute `npm run check` and `npm run build` so linting, typechecking, unit tests, and catalog validation all pass.
+- **Run project checks.** Execute `pnpm check` and `pnpm build` so linting, typechecking, unit tests, and catalog validation all pass.
 - **Verify links and rights.** Confirm every source URL resolves over HTTPS. Record attribution and permissions for any reused material. Link to resources that do not allow redistribution.
 - **Check interactivity and accessibility.** Operate every control with both keyboard and mouse, verify contrast in light and dark mode, and test narrow mobile widths.
 - **Read as a learner.** Walk through the lesson from start to finish and confirm that every prediction, visual cue, worked example, practice prompt, and recall check reinforces the same core intuition.

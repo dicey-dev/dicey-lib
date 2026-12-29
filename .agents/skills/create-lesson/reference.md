@@ -1,8 +1,8 @@
-# Technical reference for Dicey Library lessons
+# Dicey Library lesson reference
 
-This example matches the exact types and validation rules in `src/lib/catalog.ts` and the explicit shelf registry in `library/index.ts`. Keep `library/index.ts` empty until the learner approves a real module.
+Use `src/lib/catalog.ts` for the data contract, `src/app/library/[...path]/page.tsx` for reader behavior and `src/app/globals.css` for styling.
 
-## Directory layout
+## Files and progress
 
 ```text
 library/
@@ -13,12 +13,17 @@ library/
       index.ts
       expected-value/
         Body.tsx
+        Deeper.tsx      # optional
         index.ts
 ```
 
-## Lesson body component
+Folder names match slugs. Here the progress key is `probability/intuition/expected-value`. The optional deep dive uses the same lesson path with `/deeper` appended.
 
-Start headings at `<h2>` because `src/app/library/[...path]/page.tsx` renders the lesson `<h1>` and surrounding sections automatically. Add `"use client"` whenever the body uses interactive state. Existing utility classes such as `panel` and `muted` adapt to light and dark mode automatically.
+## Lesson body
+
+The reader supplies the page `<h1>` and wraps both lesson and deep-dive bodies in `.prose`. Start headings at `<h2>`. Return a fragment so the prediction and prose lists are direct children of `.prose`, where the reader applies their spacing and markers.
+
+Put `"use client"` in the component that uses state or handlers. For a larger visual, move that component into `Experiment.tsx`. Use theme variables and pair colour with text.
 
 ```tsx
 // library/probability/intuition/expected-value/Body.tsx
@@ -26,65 +31,77 @@ Start headings at `<h2>` because `src/app/library/[...path]/page.tsx` renders th
 import { useState } from "react";
 
 export function Body() {
-  const [winChance, setWinChance] = useState(50);
-  const [revealed, setRevealed] = useState(false);
-  const expected = (winChance / 100) * 12 - ((100 - winChance) / 100) * 4;
+  const [chance, setChance] = useState(50);
+  const average = (chance * 12 - (100 - chance) * 4) / 100;
 
   return (
     <>
-      <p>
-        Imagine a friendly game where you win 12 points on a hit and lose 4
-        points on a miss. Before dragging the slider, predict what win chance
-        makes the game break even over many rounds.
+      <p>You gain 12 points on a win and lose 4 on a miss.</p>
+      <p className="prediction">
+        <strong>Predict first</strong>
+        What win rate would let you break even over many rounds?
       </p>
 
-      <section className="panel my-6">
-        <h2>Test the balance point</h2>
-        <label className="block my-4">
-          <span className="block font-medium">
-            Chance of winning ({winChance}%)
-          </span>
+      <section className="panel my-6" aria-label="Win rate experiment">
+        <label className="block">
+          Win rate · {chance}%
           <input
+            className="block w-full my-3 accent-[var(--accent)]"
             type="range"
             min={0}
             max={100}
-            value={winChance}
-            onChange={(e) => setWinChance(Number(e.target.value))}
-            className="w-full mt-2"
+            value={chance}
+            aria-valuetext={chance + "%"}
+            onChange={(event) => setChance(Number(event.target.value))}
           />
         </label>
-        <div
-          aria-hidden="true"
-          className="flex h-4 overflow-hidden rounded my-3"
-        >
-          <div className="bg-teal-600" style={{ width: winChance + "%" }} />
-          <div className="bg-orange-500 flex-1" />
+        <div aria-hidden="true" className="flex h-4 rounded overflow-hidden">
+          <div className="bg-[var(--accent)]" style={{ width: chance + "%" }} />
+          <div className="flex-1 bg-[var(--border)]" />
         </div>
-        <p>
-          Wins {winChance}% · Losses {100 - winChance}%
-        </p>
-        <p className="muted" aria-live="polite">
-          Average gain per round is{" "}
-          <strong>
-            {expected >= 0 ? `+${expected.toFixed(1)}` : expected.toFixed(1)}
-          </strong>{" "}
-          points across a long run of plays.
-        </p>
-        <button
-          type="button"
-          className="accent mt-3 font-semibold"
-          onClick={() => setRevealed((open) => !open)}
-        >
-          {revealed ? "Hide why" : "Check the intuition"}
-        </button>
-        {revealed && (
-          <p className="mt-3">
-            A 25% win chance balances one 12-point win against three 4-point
-            losses on average over many rounds. Individual runs of four can look
-            quite different.
-          </p>
-        )}
+        <p className="muted">Wins {chance}% · Misses {100 - chance}%</p>
+        <div role="status">
+          Average per round · <strong>{average.toFixed(2)} points</strong>
+        </div>
       </section>
+
+      <h2>Why 25% breaks even</h2>
+      <ol>
+        <li><strong>Wins.</strong> A quarter of 12 gives 3 points per round.</li>
+        <li><strong>Misses.</strong> Three quarters of −4 gives −3 points.</li>
+        <li><strong>Total.</strong> The two contributions add up to zero.</li>
+      </ol>
+      <p>
+        This long-run average is the <strong>expected value</strong>.
+        A 50% win rate would put you ahead because one win covers three misses.
+      </p>
+    </>
+  );
+}
+```
+
+## Optional deep dive
+
+Keep the main lesson complete on its own. The reader supplies the dive title and return link. Include a `takeaway` on the lesson because the reader places the dive link inside that section.
+
+```tsx
+// library/probability/intuition/expected-value/Deeper.tsx
+export function Deeper() {
+  return (
+    <>
+      <p>Two games break even on average. You have 10 points to spare.</p>
+      <ul>
+        <li><strong>Game A.</strong> A fair coin gives you +4 or −4.</li>
+        <li><strong>Game B.</strong> A fair coin gives you +40 or −40.</li>
+      </ul>
+      <p className="prediction">
+        <strong>Predict first</strong>
+        Which game could wipe out your 10 points in one round?
+      </p>
+      <details>
+        <summary>Compare the losses</summary>
+        <p>Only game B can cost you more than 10 points. Equal averages can hide very different risks.</p>
+      </details>
     </>
   );
 }
@@ -92,35 +109,38 @@ export function Body() {
 
 ## Lesson export
 
+The reader renders `practice`, `solution`, `takeaway`, recall text and source notes as strings. Put rich formatting in the body. Only the solution paragraph preserves explicit line breaks through `white-space: pre-line`.
+
 ```ts
 // library/probability/intuition/expected-value/index.ts
 import type { Lesson } from "@/lib/catalog";
 import { Body } from "./Body";
+import { Deeper } from "./Deeper";
 
 export const expectedValue: Lesson = {
   slug: "expected-value",
-  title: "Expected value as a balance point",
+  title: "When does a game break even?",
   minutes: 8,
   Body,
-  practice:
-    "A raffle ticket costs 5 dollars, with a 1 in 20 chance of winning 80 dollars. Sketch the balance point over 20 tickets and decide what prize would make the game fair.",
+  takeaway: "Weight each outcome by its probability and add the results to find the long-run average.",
+  dive: { title: "Same average, different risks", minutes: 2, Body: Deeper },
+  practice: "A $5 raffle ticket has a 1 in 20 chance of winning $80. What prize would make the ticket break even?",
+  solution: "The average payout is $80 ÷ 20 = $4. After the ticket price, you lose $1 on average.\n\nTo cover $5 per ticket, the prize must be 20 × $5 = $100.",
   recall: {
-    question:
-      "Why can expected value be useful even when no single round can ever land on that exact number?",
-    explanation:
-      "Expected value measures the long-run average per trial. Even if every single round pays +12 or -4, repeating the game pulls the average payoff toward that weighted balance point.",
+    question: "How can a game have an expected value of zero if every round wins or loses points?",
+    explanation: "The gains and losses can cancel when you weight each by its probability.",
   },
   sources: [
     {
       title: "Seeing Theory — Basic Probability",
       url: "https://seeing-theory.brown.edu/basic-probability/index.html",
-      note: "Interactive visual introduction to expectation and repeated trials from Brown University.",
+      note: "Roll the die in the Expectation section and watch the running average.",
     },
   ],
 };
 ```
 
-## Module, subject, and shelf registry
+## Register in reading order
 
 ```ts
 // library/probability/intuition/index.ts
@@ -130,7 +150,7 @@ import { expectedValue } from "./expected-value";
 export const intuition: Module = {
   slug: "intuition",
   title: "Thinking in averages",
-  goal: "Build a geometric and physical feel for long-run outcomes before working with formulas.",
+  goal: "Use the odds and payouts to find a fair price.",
   lessons: [expectedValue],
 };
 ```
@@ -143,24 +163,17 @@ import { intuition } from "./intuition";
 export const probability: Subject = {
   slug: "probability",
   title: "Probability",
-  summary: "Reasoning clearly when outcomes are uncertain.",
+  summary: "Make decisions when outcomes are uncertain.",
   modules: [intuition],
 };
 ```
 
-```ts
-// library/index.ts
-import type { Subject } from "@/lib/catalog";
-import { probability } from "./probability";
+In `library/index.ts`, import `probability` from `"./probability"` and add it to the existing `library` array in shelf order. Preserve other entries. Subjects can also supply a `cover` path and a `Roadmap` component for optional next projects.
 
-// Register reviewed subjects here, in shelf order.
-export const library: Subject[] = [probability];
-```
+## Catalog checks
 
-## Validation rules in `src/lib/catalog.ts`
-
-- Every `slug` across subjects, modules, and lessons must match lowercase kebab-case and stay unique among siblings.
-- Every `title`, `practice`, `recall.question`, `recall.explanation`, `source.title`, and `source.note` must contain non-whitespace text.
-- Every subject needs a summary and at least one module. Every module needs a goal and at least one lesson.
-- `minutes` must be an integer greater than or equal to 1.
-- `sources` must hold at least one item and every `url` must be unique within the lesson and use HTTPS.
+- Each entry needs a nonblank title and a lowercase kebab-case slug unique among siblings.
+- Subjects need a nonblank summary and at least one module. Modules need a nonblank goal and at least one lesson.
+- Lessons and dives need a `Body` component and positive whole minutes. A dive also needs a nonblank title.
+- Lessons require nonblank `practice`, `recall.question` and `recall.explanation`. The fields `takeaway`, `solution` and `dive` are optional.
+- Include at least one source with a nonblank title and note. Each URL must use HTTPS and be unique within the lesson.

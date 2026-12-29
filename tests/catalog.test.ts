@@ -98,6 +98,8 @@ test("incomplete lessons name the lesson and the problem", () => {
     [{ sources: [{ ...source, url: "http://example.com" }] }, /https/],
     [{ sources: [{ ...source, url: "not a url" }] }, /https/],
     [{ sources: [source, source] }, /unique/],
+    [{ dive: { title: " ", minutes: 5, Body: () => null } }, /dive/],
+    [{ dive: { title: "Deeper", minutes: 0, Body: () => null } }, /dive/],
   ];
   for (const [change, message] of cases)
     assert.throws(

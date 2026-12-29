@@ -142,7 +142,8 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
           }
         >
           {subjects.map((s) => (
-            <Link href={"/library/" + s.slug} key={s.slug} className="panel">
+            <Link href={"/library/" + s.slug} key={s.slug} className="panel shelf-book">
+              {s.cover && !list && <Image className="book-cover" alt="" src={s.cover} width={600} height={270} unoptimized/>}
               <div className="flex justify-between">
                 <h2>{s.title}</h2>
                 <ArrowUpRight size={20} />

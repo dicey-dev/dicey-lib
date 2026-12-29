@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" fill="none">
+  <defs>
+    <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#2451b2" opacity=".2"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternTransform="rotate(42)" patternUnits="userSpaceOnUse"><path d="M0 0V6" stroke="#fff" stroke-width="2" opacity=".32"/></pattern>
+    <g id="star" fill="#2451b2"><path d="M0-16Q1-1 12 0 1 1 0 16-1 1-12 0-1-1 0-16"/></g>
+    <circle id="node" r="11" stroke="#164e54" stroke-width="3" fill="#f8fbff"/>
+    <path id="fan" d="M0 0 120-90M0 0 120-30M0 0 120 30M0 0 120 90"/>
+  </defs>
+  <path fill="#e7eef9" d="M0 0h600v270H0z"/>
+  <path fill="url(#grid)" d="M0 0h600v270H0z"/>
+  <circle cx="307" cy="135" r="116" fill="#5282e0"/>
+  <circle cx="307" cy="135" r="116" fill="url(#hatch)"/>
+  <g stroke="#164e54" stroke-width="2" opacity=".8">
+    <use href="#fan" x="92" y="135"/>
+    <use href="#fan" transform="translate(508 135) scale(-1 1)"/>
+    <path d="M212 45 388 225M212 105 388 225M212 165 388 225M212 225H388M212 225 388 45M212 165 388 45M212 105 388 45M212 45H388M212 105H388M212 165H388M212 45 388 105M212 45 388 165M212 105 388 165M212 165 388 105M212 225 388 105M212 225 388 165"/>
+  </g>
+  <use href="#node" x="92" y="135"/><use href="#node" x="508" y="135"/>
+  <g id="layer"><use href="#node" x="212" y="45"/><use href="#node" x="212" y="105"/><use href="#node" x="212" y="165"/><use href="#node" x="212" y="225"/></g>
+  <use href="#layer" x="176"/>
+  <g fill="#164e54"><circle cx="92" cy="135" r="5"/><circle cx="508" cy="135" r="5"/><circle cx="212" cy="105" r="5"/><circle cx="388" cy="165" r="5"/></g>
+  <use href="#star" x="112" y="49"/><use href="#star" x="474" y="226"/><use href="#star" transform="translate(506 211) scale(.55)"/>
+</svg>

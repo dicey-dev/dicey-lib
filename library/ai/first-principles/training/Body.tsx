@@ -32,6 +32,15 @@ export function Body() {
           more weight.
         </li>
       </ul>
+      <pre>
+        <code>{`error = (weight × distance) − actual
+MSE   = (1 / n) × Σ error²`}</code>
+      </pre>
+      <p>
+        Here <em>n</em> is the number of training trips and <em>Σ</em> sums
+        every trip&apos;s squared error. Squaring keeps all misses positive and
+        penalizes large misses more heavily.
+      </p>
 
       <h2>Take a downhill step</h2>
       <p>

@@ -1,3 +1,4 @@
+import { Term } from "@/components/term";
 import { Experiment } from "./Experiment";
 
 export function Body() {
@@ -26,7 +27,7 @@ export function Body() {
         <li>
           <strong>A predictor estimates time.</strong> At 4 minutes per
           kilometre, 5 km takes 20 minutes. Learning that rate from past rides
-          is an example of <strong>machine learning</strong>.
+          is an example of <Term id="machine-learning">machine learning</Term>.
         </li>
         <li>
           <strong>A language model writes the reply.</strong> Asking for fewer

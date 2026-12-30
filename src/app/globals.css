@@ -347,7 +347,7 @@ a.panel:hover {
   padding-inline-start: 1rem;
   line-height: 1.55;
 }
-.prediction > strong {
+.prediction > strong:first-child {
   display: block;
   color: var(--accent);
   font-size: 1rem;
@@ -557,5 +557,92 @@ a.panel:hover {
 .reader .takeaway a {font-size:1rem;}
 .reader .prose details {margin-block:1rem}
 .reader .prose summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom:.6rem}
+.term {
+  display: inline;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  padding: 0.03em 0.28em;
+  margin-inline: -0.04em;
+  border-radius: 5px;
+  text-decoration: underline dotted 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  text-underline-offset: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.term:hover,
+.term[aria-expanded="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  text-decoration-color: var(--accent);
+}
+.term-card {
+  position: fixed;
+  z-index: 40;
+  width: min(348px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 14px 36px #0d13222b;
+  font-size: 0.93rem;
+  line-height: 1.52;
+  text-align: left;
+}
+.dark .term-card {
+  box-shadow: 0 16px 40px #05081088;
+}
+.term-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.term-card-head strong {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.term-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.term-close:hover {
+  color: var(--ink);
+  background: var(--faint);
+}
+.term-card-summary {
+  margin: 0;
+  color: var(--ink);
+}
+.term-card-formula {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--faint);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+.term-card-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .shelf-book {overflow:hidden;--pad:clamp(18px,3vw,30px);padding:var(--pad)}
 .book-cover {width:calc(100% + 2 * var(--pad));max-width:none;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) var(--pad)}

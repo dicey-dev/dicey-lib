@@ -1,6 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  alignment,
+  combine,
+  dot,
+  transform,
+} from "../library/ai/linear-algebra/model";
+import { bowl, derivative, loss, trip } from "../library/ai/calculus/model";
+import {
+  fits,
+  mse,
+  testRides,
+  training,
+  validation,
+} from "../library/ai/machine-learning/generalization/model";
+import { delay } from "../library/ai/machine-learning/activations/model";
+import {
+  backward,
+  forward,
+  start,
+  update,
+} from "../library/ai/machine-learning/backpropagation/model";
+import {
   attention,
   BANK,
   riverShare,
@@ -27,6 +48,7 @@ import {
   START_WEIGHT,
   train,
 } from "../library/ai/first-principles/training/model";
+import { computeSoftmax } from "../library/ai/glossary/softmax-model";
 
 const near = (a: number, b: number, tolerance = 1e-6) =>
   assert.ok(Math.abs(a - b) < tolerance, `${a} is not close to ${b}`);
@@ -123,4 +145,143 @@ test("memory model separates temporary context, retrieval, and weight updates", 
     source: "Learned preference",
     time: "8 pm",
   });
+});
+
+test("vector addition, cancellation and matrix rows preserve the worked examples", () => {
+  assert.deepEqual(combine(0.5, [2, 1], 0.5, [1, 2]), [1.5, 1.5]);
+  assert.deepEqual(combine(1, [2, 1], -1, [2, 1]), [0, 0]);
+  assert.equal(dot([2, 1], [1, -2]), 0);
+  assert.deepEqual(
+    transform(
+      [
+        [1, 1],
+        [0, 1],
+      ],
+      [2, 1],
+    ),
+    [3, 1],
+  );
+  for (const x of [1, 2]) {
+    assert.deepEqual(
+      transform(
+        [
+          [1, 1],
+          [0, 0],
+        ],
+        [x, 3 - x],
+      ),
+      [3, 0],
+    );
+  }
+});
+
+test("key length scales the dot product while cosine only follows the angle", () => {
+  for (const angle of [0, 45, 90, 135, 180]) {
+    const short = alignment(angle, 1);
+    const long = alignment(angle, 3);
+    near(short.cosine, Math.cos((angle * Math.PI) / 180));
+    near(long.cosine, short.cosine);
+    near(long.score, 3 * short.score);
+  }
+  near(alignment(90, 2).score, 0);
+});
+
+function difference(f: (x: number) => number, x: number) {
+  const h = 1e-5;
+  return (f(x + h) - f(x - h)) / (2 * h);
+}
+
+test("local slopes agree with small changes in loss and chained predictions", () => {
+  for (const weight of [1, 2, 4, 5]) {
+    near(derivative(weight), difference(loss, weight));
+    for (const km of [1, 2, 3]) {
+      near(
+        trip(weight, km).perWeight,
+        difference((w) => trip(w, km).loss, weight),
+      );
+    }
+  }
+  near(trip(3.1, 2).loss - trip(3, 2).loss, -0.76);
+  near(trip(4.1, 2).loss, 0.04);
+});
+
+test("the contour step follows both partials and stops at the minimum", () => {
+  for (let a = 1; a <= 7; a += 0.25) {
+    for (let b = 0; b <= 4; b += 0.25) {
+      const point = bowl(a, b);
+      near(
+        point.da,
+        difference((x) => bowl(x, b).loss, a),
+      );
+      near(
+        point.db,
+        difference((y) => bowl(a, y).loss, b),
+      );
+      const next = bowl(point.nextA, point.nextB);
+      if (a === 4 && b === 2) assert.deepEqual(next, point);
+      else assert.ok(next.loss < point.loss);
+    }
+  }
+});
+
+test("interpolation wins on training rides and loses on validation", () => {
+  const exact = fits["Join the dots"];
+  assert.equal(mse(exact, training), 0);
+  assert.deepEqual(fits.Line, [4, 8, 12, 16, 20]);
+  assert.ok(mse(fits.Line, training) < mse(fits.Constant, training));
+  assert.ok(mse(fits.Line, validation) < mse(exact, validation));
+  assert.ok(mse(fits.Line, validation) < mse(fits.Constant, validation));
+  assert.equal(mse(fits.Line, testRides), 1);
+});
+
+test("a ReLU changes only the negative side of the hidden input", () => {
+  for (let x = 0; x <= 5; x += 0.5) {
+    assert.equal(delay(x, 2, false).minutes, 2 * x);
+    assert.equal(delay(x, 2, true).minutes, Math.max(4, 2 * x));
+  }
+  assert.equal(delay(2, 3, true).hidden, 0);
+});
+
+test("backpropagation uses the same forward pass for both weight gradients", () => {
+  for (const weights of [
+    start,
+    { a: 2, b: 1 },
+    { a: -1, b: 2 },
+    update(start),
+  ]) {
+    const { da, db } = backward(weights);
+    near(
+      da,
+      difference((a) => forward({ ...weights, a }).loss, weights.a),
+    );
+    near(
+      db,
+      difference((b) => forward({ ...weights, b }).loss, weights.b),
+    );
+  }
+  assert.deepEqual(update(start), { a: 1.4, b: 2.2 });
+  near(forward(update(start)).loss, 0.0256);
+  assert.deepEqual(update({ a: -1, b: 2 }), { a: -1, b: 2 });
+});
+
+test("softmax maps positive and negative logits into probabilities summing to 1", () => {
+  const base = computeSoftmax([2.0, 1.5, 1.1], 1);
+  near(
+    base.probs.reduce((a, b) => a + b, 0),
+    1,
+  );
+  near(base.probs[0], 0.4969, 1e-3);
+  near(base.probs[1], 0.3013, 1e-3);
+  near(base.probs[2], 0.2019, 1e-3);
+
+  const neg = computeSoftmax([-1.0, -1.5, -2.5], 1);
+  assert.ok(neg.probs.every((p) => p > 0 && p < 1));
+  near(
+    neg.probs.reduce((a, b) => a + b, 0),
+    1,
+  );
+
+  const sharp = computeSoftmax([2.0, 1.5, 1.1], 0.5);
+  const flat = computeSoftmax([2.0, 1.5, 1.1], 2.5);
+  assert.ok(sharp.probs[0] > base.probs[0] && base.probs[0] > flat.probs[0]);
 });

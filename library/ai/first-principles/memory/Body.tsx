@@ -1,3 +1,4 @@
+import { Term } from "@/components/term";
 import { Experiment } from "./Experiment";
 
 export function Body() {
@@ -23,23 +24,25 @@ export function Body() {
       <ul>
         <li>
           <strong>Chat context.</strong> Your correction steers the reply while
-          it’s in the prompt. A fresh chat here starts empty.
+          it’s in the <Term id="context-window">prompt context</Term>. A fresh
+          chat here starts empty.
         </li>
         <li>
-          <strong>Retrieval.</strong> The saved note survives. The app has to
-          fetch it again for the model to see it.
+          <Term id="retrieval">Retrieval</Term>. The saved note survives. The
+          app has to fetch it again for the model to see it.
         </li>
         <li>
-          <strong>Training.</strong> Two steps shift this model’s weight enough
-          to favour 8 pm. That preference carries into the next chat.
+          <strong>Training.</strong> Two steps shift this model’s{" "}
+          <Term id="weight">weight</Term> enough to favour 8 pm. That preference
+          carries into the next chat.
         </li>
       </ul>
 
       <h2>Which fix fits?</h2>
       <p>
-        Generating a reply is called <strong>inference</strong>. The weights
-        stay fixed. For changing hours, update the saved note and check that the
-        app retrieves it.
+        Generating a reply is called <Term id="inference">inference</Term>. The
+        weights stay fixed. For changing hours, update the saved note and check
+        that the app retrieves it.
       </p>
       <p>
         Training changes the weights and can affect other answers. Save it for

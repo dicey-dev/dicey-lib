@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   catalog,
   lessonsOf,
+  resolveGlossary,
   type Lesson,
   type Subject,
 } from "../src/lib/catalog";
@@ -115,4 +116,63 @@ test("incomplete lessons name the lesson and the problem", () => {
 test("the registered shelf passes catalog validation", async () => {
   const { library } = await import("../library");
   assert.doesNotThrow(() => catalog(library));
+});
+
+test("glossary slugs, links, and reserved module slugs are validated", () => {
+  assert.throws(
+    () =>
+      catalog([
+        subject(undefined, {
+          modules: [
+            { slug: "glossary", title: "Glossary", goal: "G", lessons: [lesson()] },
+          ],
+        }),
+      ]),
+    /Reserved module slug/,
+  );
+
+  assert.throws(
+    () =>
+      catalog([
+        subject(undefined, {
+          glossary: [{ slug: "BadSlug", term: "Bad", summary: "Oops" }],
+        }),
+      ]),
+    /Invalid or duplicate glossary term/,
+  );
+
+  assert.throws(
+    () =>
+      catalog([
+        subject(undefined, {
+          glossary: [
+            { slug: "term", term: "Term", summary: "Ok", lesson: "module/missing" },
+          ],
+        }),
+      ]),
+    /Unknown glossary lesson target/,
+  );
+
+  const valid = subject(undefined, {
+    glossary: [
+      {
+        slug: "visual",
+        term: "Visual",
+        summary: "Interactive concept.",
+        Body: () => null,
+      },
+      {
+        slug: "linked",
+        term: "Linked",
+        summary: "Taught in lesson one.",
+        lesson: "module/one",
+      },
+    ],
+  });
+  assert.doesNotThrow(() => catalog([valid]));
+  const resolved = resolveGlossary(valid);
+  assert.equal(resolved.visual.href, "/library/test/glossary/visual");
+  assert.equal(resolved.visual.isGlossaryPage, true);
+  assert.equal(resolved.linked.href, "/library/test/module/one");
+  assert.equal(resolved.linked.linkLabel, "One");
 });

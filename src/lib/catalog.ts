@@ -5,11 +5,14 @@ export type Lesson = Entry & {
   minutes: number;
   Body: ComponentType;
   practice: string;
+  solution?: string;
+  takeaway?: string;
+  dive?: {title:string; minutes:number; Body: ComponentType};
   recall: { question: string; explanation: string };
   sources: { title: string; url: string; note: string }[];
 };
 export type Module = Entry & { goal: string; lessons: Lesson[] };
-export type Subject = Entry & { summary: string; modules: Module[] };
+export type Subject = Entry & { summary: string; cover?: string; Roadmap?: ComponentType; modules: Module[] };
 
 function validate(entries: Entry[]) {
   const seen = new Set<string>();
@@ -32,6 +35,7 @@ function httpsUrl(url: string) {
   }
 }
 function problem(l: Lesson) {
+  if (l.dive && (!l.dive.title.trim() || !l.dive.Body || !Number.isInteger(l.dive.minutes) || l.dive.minutes < 1)) return "dive needs a title, body and positive whole minutes";
   if (!l.Body) return "Body is missing";
   if (!Number.isInteger(l.minutes) || l.minutes < 1)
     return "minutes must be a positive whole number";
@@ -50,7 +54,7 @@ function problem(l: Lesson) {
 // Only send navigation data to the browser. The reader renders each Body on demand.
 export function catalog(subjects: Subject[]) {
   validate(subjects);
-  return subjects.map(({ slug, title, summary, modules }) => {
+  return subjects.map(({ slug, title, summary, cover, modules }) => {
     validate(modules);
     if (!summary.trim()) throw new Error(`No summary in ${slug}`);
     if (!modules.length) throw new Error(`No modules in ${slug}`);
@@ -58,6 +62,7 @@ export function catalog(subjects: Subject[]) {
       slug,
       title,
       summary,
+      ...(cover && {cover}),
       modules: modules.map((m) => {
         validate(m.lessons);
         if (!m.goal.trim()) throw new Error(`No goal in ${slug}/${m.slug}`);

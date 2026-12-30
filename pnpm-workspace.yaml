@@ -1,5 +1,8 @@
 allowBuilds:
   esbuild: true
-minimumReleaseAgeExclude:
-  - '@fontsource-variable/dm-sans@6.0.1'
-  - '@fontsource-variable/newsreader@6.0.2'
+# eslint-config-next@16.5+ supports ESLint 10 via built-in fixupPluginRules,
+# while these bundled plugins still declare eslint <=9 in peerDependencies.
+overrides:
+  "eslint-plugin-import>eslint:peer": ">=9"
+  "eslint-plugin-jsx-a11y>eslint:peer": ">=9"
+  "eslint-plugin-react>eslint:peer": ">=9"

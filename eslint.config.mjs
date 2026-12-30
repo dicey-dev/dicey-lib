@@ -4,5 +4,11 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(["test-results/**", "playwright-report/**", ".clerk/**"]),
+  globalIgnores([
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    ".clerk/**",
+    ".data/**",
+  ]),
 ]);

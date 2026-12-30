@@ -162,3 +162,138 @@ test("learners can work through the AI module, labs, and optional deep dives", a
   await expect(page.getByText(/no supporting evidence/i)).toBeVisible();
   await noOverflow();
 });
+
+test("learners can work through the Tailscale module, labs, and deep dives", async ({
+  page,
+}) => {
+  const noOverflow = async () =>
+    expect(
+      await page.evaluate(() => document.body.scrollWidth <= window.innerWidth),
+    ).toBeTruthy();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: /Tailscale & networking/i }).click();
+  await expect(
+    page.getByRole("heading", { name: "Tailscale & networking", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Where to go next", exact: true }),
+  ).toBeVisible();
+  await noOverflow();
+
+  await page.getByRole("link", { name: /From phone to home service/i }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "From phone to home service",
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  // Lesson 1: control and data planes + deep dive + solution
+  await page
+    .getByRole("link", { name: /Two planes and two addresses/i })
+    .click();
+  await page.getByRole("button", { name: "Cellular 5G" }).click();
+  await expect(page.getByText(/198\.51\.100\.77 · UDP 61004/)).toBeVisible();
+  await page.getByRole("button", { name: "Control plane (netmap)" }).click();
+  await expect(page.getByText(/Control plane active on Cellular 5G/)).toBeVisible();
+  await page.getByText("Compare your reasoning").click();
+  await expect(page.getByText(/WireGuard public key stay the same/i)).toBeVisible();
+  await noOverflow();
+
+  await page
+    .getByRole("link", { name: /Go deeper · Why 100\.64\.0\.0\/10/i })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Why 100.64.0.0/10 avoids Wi-Fi collisions",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Office Wi-Fi/i }).click();
+  await expect(page.getByText(/Clear on 10\.0\.0\.0\/8/)).toBeVisible();
+  await noOverflow();
+  await page.getByRole("link", { name: /Return to the lesson/i }).click();
+
+  // Lesson 2: NAT traversal and DERP + deep dive
+  await page
+    .getByRole("link", { name: /Next · Punching through NAT/i })
+    .click();
+  await page.getByRole("button", { name: "Step 4" }).click();
+  await expect(page.getByText(/Direct peer-to-peer WireGuard/)).toBeVisible();
+  await page.getByRole("button", { name: "Hard NAT (symmetric)" }).click();
+  await expect(page.getByText(/Encrypted DERP relay fallback/)).toBeVisible();
+  await noOverflow();
+
+  await page.getByRole("link", { name: /Go deeper · Easy NAT versus hard NAT/i }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Easy NAT versus hard NAT port maps",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Hard NAT (endpoint-dependent)" })
+    .click();
+  await expect(page.getByText(/Public port 58412/)).toBeVisible();
+  await noOverflow();
+  await page.getByRole("link", { name: /Return to the lesson/i }).click();
+
+  // Lesson 3: MagicDNS and routing + deep dive
+  await page
+    .getByRole("link", { name: /Next · MagicDNS, routes, and the life of a packet/i })
+    .click();
+  await page.getByRole("button", { name: "Hop 2" }).click();
+  await expect(page.getByText(/100\.64\.0\.4 matches the specific/)).toBeVisible();
+  await page.getByRole("button", { name: /example\.org/i }).click();
+  await expect(page.getByText(/Public IP skips Tailscale/)).toBeVisible();
+  await noOverflow();
+
+  await page
+    .getByRole("link", { name: /Go deeper · How cryptokey routing blocks IP spoofing/i })
+    .click();
+  await page.getByRole("button", { name: /Spoof 100\.64\.0\.99/i }).click();
+  await expect(page.getByText(/DROPPED · key mismatch/)).toBeVisible();
+  await noOverflow();
+  await page.getByRole("link", { name: /Return to the lesson/i }).click();
+
+  // Lesson 4: Private HTTPS + deep dive
+  await page
+    .getByRole("link", { name: /Next · Private HTTPS without opening port 80/i })
+    .click();
+  await page.getByRole("button", { name: "Step 4" }).click();
+  await expect(page.getByText(/No certificate issued/)).toBeVisible();
+  await page.getByRole("button", { name: /DNS-01/i }).click();
+  await expect(page.getByText(/Trusted certificate delivered/)).toBeVisible();
+  await noOverflow();
+
+  await page
+    .getByRole("link", { name: /Go deeper · What Certificate Transparency logs reveal/i })
+    .click();
+  await page.getByRole("button", { name: /home public IP/i }).click();
+  await expect(page.getByText(/Stays private on your tailnet/)).toBeVisible();
+  await noOverflow();
+  await page.getByRole("link", { name: /Return to the lesson/i }).click();
+
+  // Lesson 5: Exposure modes + deep dive + mobile width + dark mode
+  await page
+    .getByRole("link", { name: /Next · Host Tailscale, Serve, and per-service identities/i })
+    .click();
+  await page.getByRole("button", { name: "Guest phone (Photos only)" }).click();
+  await page.getByRole("button", { name: "Per-service identity" }).click();
+  await expect(page.getByText(/https:\/\/photos\.otter-pike\.ts\.net/).first()).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page
+    .getByRole("button", { name: "Toggle light and dark mode" })
+    .click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await noOverflow();
+
+  await page
+    .getByRole("link", { name: /Go deeper · Tailscale Serve versus Tailscale Funnel/i })
+    .click();
+  await expect(page.getByText(/BLOCKED · Serve answers tailnet peers only/)).toBeVisible();
+  await page.getByRole("button", { name: "tailscale funnel" }).click();
+  await expect(page.getByText(/REACHABLE PUBLICLY/)).toBeVisible();
+  await noOverflow();
+});

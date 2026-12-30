@@ -105,8 +105,9 @@ export function Experiment() {
         </button>
       </div>
       <p className="lab-caption m-0">
-        The names and ports are made up. Docker can share the process, network
-        and hostname views. It always gives a container its own file view.
+        Each switch restarts the app with a new setup. The names, ports and PIDs
+        are made up. Docker can share the process, network and hostname views.
+        It always gives a container its own file view.
       </p>
     </div>
   );

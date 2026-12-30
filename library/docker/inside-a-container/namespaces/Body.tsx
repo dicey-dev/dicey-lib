@@ -18,15 +18,17 @@ export function Body() {
         <Experiment />
       </section>
 
-      <h2>One process all along</h2>
+      <h2>One process, two numbers</h2>
       <p>
-        The app’s <Term id="pid">PID</Term> becomes 4312 and its files stay put.
-        The kernel runs one process throughout. Each switch changes one answer
-        the kernel gives it.
+        The app’s <Term id="pid">PID</Term> is now 4312 and its files are still
+        its own. Each switch starts the app with one view set differently,
+        because a process can’t change its own PID namespace once it’s running.
       </p>
       <p>
-        That private set of answers is a <Term id="namespace">namespace</Term>.
-        A container is an ordinary process placed in several of them.
+        With a private view, the host still counts the app as 4312 while the app
+        sees 1. The kernel runs one process and gives two answers. Each private
+        view is a <Term id="namespace">namespace</Term>. A container is an
+        ordinary process placed in several of them.
       </p>
       <ul>
         <li>

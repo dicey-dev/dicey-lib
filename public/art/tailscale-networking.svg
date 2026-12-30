@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" fill="none">
+  <defs>
+    <pattern id="ts-grid" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#2451b2" opacity=".2"/>
+    </pattern>
+    <pattern id="ts-hatch" width="6" height="6" patternTransform="rotate(-38)" patternUnits="userSpaceOnUse">
+      <path d="M0 0V6" stroke="#fff" stroke-width="2" opacity=".3"/>
+    </pattern>
+    <g id="ts-spark" fill="#2451b2">
+      <path d="M0-14Q1-1 10 0 1 1 0 14-1 1-10 0-1-1 0-14"/>
+    </g>
+    <circle id="ts-peer" r="14" stroke="#164e54" stroke-width="3" fill="#f8fbff"/>
+  </defs>
+  <path fill="#e7eef9" d="M0 0h600v270H0z"/>
+  <path fill="url(#ts-grid)" d="M0 0h600v270H0z"/>
+  <circle cx="300" cy="142" r="108" fill="#5282e0"/>
+  <circle cx="300" cy="142" r="108" fill="url(#ts-hatch)"/>
+  <g stroke="#2451b2" stroke-width="2.2" stroke-dasharray="6 6" opacity=".8">
+    <path d="M126 172 300 60 474 172"/>
+  </g>
+  <g stroke="#164e54" stroke-width="3" opacity=".9">
+    <path d="M126 172Q300 232 474 172"/>
+    <path d="M126 172 300 172 474 172"/>
+  </g>
+  <rect x="278" y="42" width="44" height="36" rx="10" fill="#f8fbff" stroke="#2451b2" stroke-width="3"/>
+  <circle cx="300" cy="60" r="6" fill="#2451b2"/>
+  <use href="#ts-peer" x="126" y="172"/>
+  <use href="#ts-peer" x="300" y="172"/>
+  <use href="#ts-peer" x="474" y="172"/>
+  <g fill="#164e54">
+    <circle cx="126" cy="172" r="6"/>
+    <circle cx="300" cy="172" r="6"/>
+    <circle cx="474" cy="172" r="6"/>
+  </g>
+  <rect x="206" y="158" width="28" height="28" rx="7" fill="#f8fbff" stroke="#164e54" stroke-width="2.5"/>
+  <path d="M214 172h12m-6-6v12" stroke="#164e54" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="366" y="158" width="28" height="28" rx="7" fill="#f8fbff" stroke="#164e54" stroke-width="2.5"/>
+  <path d="M375 172l3.5 3.5 6.5-7" stroke="#164e54" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <use href="#ts-spark" x="108" y="58"/>
+  <use href="#ts-spark" x="492" y="64"/>
+  <use href="#ts-spark" transform="translate(514 216) scale(.6)"/>
+</svg>

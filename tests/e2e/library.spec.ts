@@ -103,8 +103,46 @@ test("learners can work through the AI module, labs, and optional deep dives", a
   await noOverflow();
   await page.getByRole("link", { name: /Return to the lesson/i }).click();
 
-  // Lesson 3: tokens + deep dive
+  // Lesson 3: tokens + inline jargon popover (keyboard + click) + visual softmax page + glossary + deep dive
   await page.getByRole("link", { name: /Next · One token at a time/i }).click();
+  const softmaxTrigger = page.getByRole("button", { name: "softmax", exact: true });
+  await softmaxTrigger.focus();
+  await page.keyboard.press("Enter");
+  const softmaxDialog = page.getByRole("dialog", { name: "Softmax" });
+  await expect(softmaxDialog).toBeVisible();
+  await expect(softmaxDialog).toContainText("probabilities that add up to 100%");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(
+    softmaxDialog.getByRole("link", { name: /Explore softmax visually/i }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(softmaxDialog).toBeHidden();
+  await expect(softmaxTrigger).toBeFocused();
+
+  await softmaxTrigger.click();
+  await expect(softmaxDialog).toBeVisible();
+  await noOverflow();
+  await softmaxDialog
+    .getByRole("link", { name: /Explore softmax visually/i })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Softmax", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "All negative", exact: true }).click();
+  await expect(page.locator(".ai-lab").getByRole("status")).toContainText(
+    "“robot”",
+  );
+  await noOverflow();
+  await page.getByRole("link", { name: /All key terms/i }).click();
+  await expect(
+    page.getByRole("heading", { name: "Key terms", exact: true }),
+  ).toBeVisible();
+  await noOverflow();
+  await page.goBack();
+  await page.getByRole("link", { name: /Back to lesson/i }).first().click();
+  await expect(page).toHaveURL(/\/library\/ai\/first-principles\/tokens$/);
+
   await page.getByRole("button", { name: "Sample next token" }).click();
   await page.getByRole("button", { name: "Write three samples" }).click();
   await expect(page.getByText(/Three draws at temperature/i)).toBeVisible();
@@ -296,4 +334,119 @@ test("learners can work through the Tailscale module, labs, and deep dives", asy
   await page.getByRole("button", { name: "tailscale funnel" }).click();
   await expect(page.getByText(/REACHABLE PUBLICLY/)).toBeVisible();
   await noOverflow();
+});
+
+test("AI prerequisites connect nine working labs to the original module", async ({
+  page,
+  isMobile,
+}) => {
+  const lab = page.locator(".ai-lab");
+  const status = lab.getByRole("status");
+  const button = (name: string) =>
+    lab.getByRole("button", { name, exact: true });
+  const slider = (name: string) =>
+    lab.getByRole("slider", { name: new RegExp("^" + name) });
+  const next = async () => page.getByRole("link", { name: /^Next · / }).click();
+
+  async function checkLesson() {
+    await expect(lab.locator(".lab-legend")).toBeVisible();
+    await page.getByText("Compare your reasoning").click();
+    await expect(page.locator(".solution p")).toBeVisible();
+    const sizes = isMobile ? [390, 320] : [page.viewportSize()!.width];
+    const original = page.viewportSize()!;
+    for (const width of sizes) {
+      await page.setViewportSize({ ...original, width });
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(() =>
+          [
+            document.documentElement,
+            ...document.querySelectorAll(".prose pre, .ai-lab, .lab-chart"),
+          ]
+            .filter((el) => el.scrollWidth > el.clientWidth)
+            .map((el) => el.tagName),
+        ),
+      ).toEqual([]);
+    }
+    await page.setViewportSize(original);
+  }
+
+  await page.goto("/library/ai");
+  await expect(page.locator("article a.panel h2")).toHaveText([
+    "Linear algebra for AI",
+    "Calculus for AI",
+    "Machine learning and deep learning",
+    "From examples to language models",
+  ]);
+  await page.getByRole("link", { name: /Linear algebra for AI/ }).click();
+  await page.getByRole("link", { name: /How a token becomes/ }).click();
+  await button("Equal blend").click();
+  await expect(status).toContainText("Sum · (1.5, 1.5)");
+  await slider("Fish scale").press("Home");
+  await expect(status).toContainText("Sum · (-1.5, 0)");
+  await checkLesson();
+
+  await next();
+  for (let i = 0; i < 3; i++) await slider("Angle").press("ArrowRight");
+  await slider("Key length").press("End");
+  await expect(status).toContainText("Dot product · 0.00");
+  await checkLesson();
+
+  await next();
+  await button("Flatten").click();
+  await button("Loan").click();
+  await expect(status).toContainText("Both tokens land on the same point");
+  await checkLesson();
+
+  await page.getByRole("link", { name: /Next module · Calculus/ }).click();
+  await page.getByRole("link", { name: /Which way is downhill/ }).click();
+  await button("0.01").click();
+  await expect(status).toContainText("Step slope · -3.99");
+  await checkLesson();
+
+  await next();
+  await expect(status).toContainText("Loss · 6 → 1");
+  await button("Find minimum").click();
+  await expect(status).toContainText("Gradient · (0, 0)");
+  await checkLesson();
+
+  await next();
+  await slider("Weight in min").press("ArrowRight");
+  await slider("Weight in min").press("ArrowRight");
+  await expect(status).toContainText("Actual change · 0.04");
+  await checkLesson();
+
+  await page
+    .getByRole("link", { name: /Next module · Machine learning/ })
+    .click();
+  await page.getByRole("link", { name: /Which model earns/ }).click();
+  await page
+    .getByRole("button", { name: "Toggle light and dark mode" })
+    .click();
+  await button("Join the dots").click();
+  await expect(status).toContainText("Training · 0");
+  await button("Line").click();
+  await expect(status).toContainText("Validation · 0.4");
+  await button("Lock choice and test").click();
+  await expect(status).toContainText("Test · 1");
+  await expect(button("Line")).toHaveCount(0);
+  await checkLesson();
+
+  await next();
+  await expect(status).toContainText("Delay · 2 min");
+  await button("ReLU").click();
+  await expect(status).toContainText("Delay · 4 min");
+  await checkLesson();
+
+  await next();
+  await button("Trace backward").click();
+  await expect(status).toContainText("Weight slopes · (-16, -8)");
+  await button("Update both weights").click();
+  await expect(status).toContainText("Loss · 0.0256");
+  await button("Try a negative weight").click();
+  await button("Trace backward").click();
+  await expect(status).toContainText("Weight slopes · (0, 0)");
+  await checkLesson();
+  await page.getByRole("link", { name: /Next module · From examples/ }).click();
+  await expect(page).toHaveURL(/\/library\/ai\/first-principles$/);
 });

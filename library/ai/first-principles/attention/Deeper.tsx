@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Term } from "@/components/term";
 
 export function Deeper() {
   const [x, setX] = useState(1);
@@ -161,8 +162,8 @@ export function Deeper() {
       </p>
       <ol>
         <li>
-          <strong>Dot product.</strong> Multiply matching coordinates and add. A
-          scores 1 × 1 + 0 × 0 = 1. B scores 0.
+          <Term id="dot-product">Dot product</Term>. Multiply matching
+          coordinates and add. A scores 1 × 1 + 0 × 0 = 1. B scores 0.
         </li>
         <li>
           <strong>Scale.</strong> Divide by √2 because each key has two
@@ -170,11 +171,12 @@ export function Deeper() {
           keys get larger.
         </li>
         <li>
-          <strong>Softmax.</strong> Raise <em>e</em> to each score to get about
-          2.03 and 1. Divide each by their sum to get 67% and 33%.
+          <Term id="softmax">Softmax</Term>. Raise <em>e</em> to each score to
+          get about 2.03 and 1. Divide each by their sum to get 67% and 33%.
         </li>
         <li>
-          <strong>Blend.</strong> Add 67% of A’s value vector to 33% of B’s.
+          <strong>Blend.</strong> Add 67% of A’s{" "}
+          <Term id="value">value</Term> vector to 33% of B’s.
         </li>
       </ol>
       <details>

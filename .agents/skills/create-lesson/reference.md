@@ -9,6 +9,8 @@ library/
   index.ts
   probability/
     index.ts
+    glossary/           # optional subject jargon & visual concept pages
+      index.ts
     intuition/
       index.ts
       expected-value/
@@ -17,7 +19,7 @@ library/
         index.ts
 ```
 
-Folder names match slugs. Here the progress key is `probability/intuition/expected-value`. The optional deep dive uses the same lesson path with `/deeper` appended.
+Folder names match slugs. Here the progress key is `probability/intuition/expected-value`. The optional deep dive uses the same lesson path with `/deeper` appended. Subject glossary routes live at `/library/<subject>/glossary` and `/library/<subject>/glossary/<term-slug>` (so `"glossary"` is reserved and cannot be used as a module slug).
 
 ## Lesson body
 
@@ -78,6 +80,41 @@ export function Body() {
     </>
   );
 }
+```
+
+## Inline jargon and glossary
+
+Use `<Term>` from `@/components/term` to highlight domain jargon in lesson, deep-dive and glossary bodies. The reader wraps `.prose` in `GlossaryProvider` with the current subject's `glossary` entries.
+
+```tsx
+import { Term } from "@/components/term";
+
+<p>
+  Run <Term id="softmax">softmax</Term> on each <Term id="logit">logit</Term> to
+  get next-token probabilities.
+</p>
+```
+
+Define each subject's terms once in `library/<subject>/glossary/index.ts` and pass `glossary` on the `Subject` object. Choose the lightest visual destination that fits:
+
+- **Hover/tap card only** — omit `lesson` and `Body` when a 1–2 sentence `summary` (plus optional `formula`) is enough.
+- **Link to a visual lesson** — set `lesson: "<module>/<lesson>"` (or `"<module>/<lesson>/deeper"`). The reader auto-fills the lesson title and hides the link when the learner is already on that page.
+- **Dedicated visual concept page** — provide a `Body` component when a recurring concept needs its own interactive visual at `/library/<subject>/glossary/<slug>` (see `library/ai/glossary/softmax.tsx`). Clicking through preserves a safe `?from=` return link back to the lesson.
+
+```ts
+// library/probability/glossary/index.ts
+import type { TermDefinition } from "@/lib/catalog";
+
+export const probabilityGlossary: TermDefinition[] = [
+  {
+    slug: "expected-value",
+    term: "Expected value",
+    summary:
+      "The long-run average outcome found by weighting each result by its probability and adding them up.",
+    formula: "E[X] = Σ pᵢ × xᵢ",
+    lesson: "intuition/expected-value",
+  },
+];
 ```
 
 ## Optional deep dive
@@ -177,3 +214,4 @@ In `library/index.ts`, import `probability` from `"./probability"` and add it to
 - Lessons and dives need a `Body` component and positive whole minutes. A dive also needs a nonblank title.
 - Lessons require nonblank `practice`, `recall.question` and `recall.explanation`. The fields `takeaway`, `solution` and `dive` are optional.
 - Include at least one source with a nonblank title and note. Each URL must use HTTPS and be unique within the lesson.
+- Do not use `"glossary"` as a module slug. Any `Subject.glossary` entry needs a unique kebab-case slug, nonblank `term` and `summary`, and a valid `lesson` path if set.

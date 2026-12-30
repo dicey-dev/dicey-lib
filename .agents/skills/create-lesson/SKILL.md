@@ -29,7 +29,8 @@ Give each lesson one idea the learner can test. Write like a teacher beside them
 2. **Ask for one prediction.** Put a `<p className="prediction">` with `<strong>Predict first</strong>` before the interactive visual. Name the change to try and the result to predict. Let the learner guess before revealing the answer.
 3. **Make the change visible.** Give the learner a focused control or sequence to explore. Put short labels, units and feedback beside what changes. Use a compact visual legend with matching marks instead of prose fine print explaining colors. Let them retry and test an edge case.
 4. **Explain the result.** Use a descriptive `<h2>` and work through the same example. Show why a tempting guess can fail. Use an ordered list for steps and bullets for alternatives or parts. Bold the key term or short lead-in so scanning reveals the logic.
-5. **Separate optional depth.** Keep essential reasoning in the main lesson. Use a disclosure for a small edge case or a deep dive for a longer derivation or experiment.
+5. **Mark jargon inline instead of detouring.** Wrap domain jargon on its first meaningful appearance in `<Term id="...">` (registered in the subject's `glossary`) so learners can hover on desktop or tap on mobile for a crisp 1–2 sentence meaning and optional formula. Do not bloat a lesson with a side section to explain a supporting term. Link each term to the lesson that teaches it visually—or give recurring standalone concepts (like *softmax*) their own interactive visual glossary page (`Body`) at `/library/<subject>/glossary/<slug>`. Keep plain English words and non-jargon lead-ins as regular text or `<strong>`.
+6. **Separate optional depth.** Keep essential reasoning in the main lesson. Use a disclosure for a small edge case or a deep dive for a longer derivation or experiment.
 
 Keep subject summaries and module goals concrete. Lead each optional roadmap item with a project and a useful next action.
 
@@ -49,6 +50,6 @@ Use plain text for prompts, answers and notes. The reader supplies headings, dis
 Read [reference.md](reference.md) for the component pattern, catalog rules and registry example. Keep folders and ordered registries in sync. Preserve subject, module and lesson slugs because they form the progress key. The reader has no authoring UI.
 
 - Skim the headings and bold phrases on a narrow screen. Can you reconstruct the idea? Read the prediction, worked example, practice and recall together. Fix any mismatch.
-- Test controls with keyboard and mouse, check contrast in both themes and open solutions and deep dives at mobile widths.
+- Test controls with keyboard and mouse, check contrast in both themes and open term popovers, solutions and deep dives at mobile widths.
 - Run `pnpm check` and `pnpm build` for code changes. Run `pnpm test:e2e` after the build when reader behavior changes.
 - After the learner tries the lesson, invite feedback on what clicked and where the explanation or visual still feels unclear.

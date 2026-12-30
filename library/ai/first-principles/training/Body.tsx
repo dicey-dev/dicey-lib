@@ -1,11 +1,12 @@
+import { Term } from "@/components/term";
 import { Experiment } from "./Experiment";
 
 export function Body() {
   return (
     <>
       <p>
-        The courier app multiplies distance by a <strong>weight</strong> in
-        minutes per kilometre. Can five rides teach it a good weight?
+        The courier app multiplies distance by a <Term id="weight">weight</Term>{" "}
+        in minutes per kilometre. Can five rides teach it a good weight?
       </p>
       <p className="prediction">
         <strong>Predict first</strong>
@@ -27,9 +28,10 @@ export function Body() {
           minutes.
         </li>
         <li>
-          <strong>The bowl shows loss.</strong> Square each error, then average
-          the squares. This <strong>mean squared error</strong> gives big misses
-          more weight.
+          <strong>The bowl shows <Term id="loss">loss</Term>.</strong> Square
+          each error, then average the squares. This{" "}
+          <Term id="mean-squared-error">mean squared error</Term> gives big
+          misses more weight.
         </li>
       </ul>
       <pre>
@@ -44,9 +46,10 @@ MSE   = (1 / n) × Σ error²`}</code>
 
       <h2>Take a downhill step</h2>
       <p>
-        The <strong>gradient</strong> is the slope of the loss curve. At 6 the
-        slope is positive, so subtracting a small fraction of it lowers the
-        weight. Repeating this is <strong>gradient descent</strong>.
+        The <Term id="gradient">gradient</Term> is the slope of the loss curve.
+        At 6 the slope is positive, so subtracting a small fraction of it lowers
+        the weight. Repeating this is{" "}
+        <Term id="gradient-descent">gradient descent</Term>.
       </p>
       <p>
         A neural network uses the same idea to adjust many weights across
@@ -55,9 +58,9 @@ MSE   = (1 / n) × Σ error²`}</code>
 
       <h2>Check a new ride</h2>
       <p>
-        A <strong>held-out trip</strong> plays no part in training. It tests how
-        well the pattern carries over. Even the best line here misses delays
-        from rain or hills because it only sees distance.
+        A <Term id="held-out-set">held-out trip</Term> plays no part in
+        training. It tests how well the pattern carries over. Even the best line
+        here misses delays from rain or hills because it only sees distance.
       </p>
     </>
   );

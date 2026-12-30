@@ -2,11 +2,11 @@
 
 A living book of visual, interactive lessons. Each subject holds a sequence of modules. Each module teaches a skill through prediction, exploration, practice and recall.
 
-The catalog starts empty. Lesson creation happens in Git through the [create-lesson skill](.agents/skills/create-lesson/SKILL.md). The website is for readers.
+Lesson creation happens in Git through the [create-lesson skill](.agents/skills/create-lesson/SKILL.md). The website is for readers.
 
 ## Run locally
 
-Use Node.js 22.13 or newer with pnpm 12.24.0. The project pins the Node 22 line for CI.
+Use Node.js 22.18 or newer with pnpm 12.31.0. The project pins the Node 22 line for CI.
 
 ```sh
 pnpm install --frozen-lockfile
